@@ -1,30 +1,3 @@
-"""Fuzzy positional-exposure detector.
-
-features/positioning.py deliberately leaves distance_to_own_goal,
-ball_threat_to_own_goal and has_teammate_covering as separate crisp signals.
-This module is where they actually get combined, via a Mamdani fuzzy
-inference system (scikit-fuzzy) rather than a hand-coded formula — this is
-the "fuzzy" part of the fuzzy detector.
-
-Implemented directly with skfuzzy's low-level interp_membership/defuzz
-primitives rather than skfuzzy.control's Antecedent/Consequent/Rule/
-ControlSystemSimulation classes. Measured: the high-level API costs ~10ms per
-call regardless of its own input cache, because that cache stores every seen
-input in a plain list and checks membership with a linear `in` scan — real
-replay data is virtually never the same value twice, so every call is a cache
-miss anyway, and the scan cost grows as the list does. At ~66k calls per
-replay (frames x players) that's minutes, not seconds. The direct
-implementation below computes the exact same Mamdani inference (per-term
-membership -> per-rule AND (min) firing strength -> per-consequent-term OR
-(max) aggregation -> centroid defuzzification) in ~0.05ms/call, roughly 200x
-faster, with no cache to grow at all.
-
-The rule table is a complete 3x3x2 grid (distance x ball_threat x covering),
-built programmatically so every input combination is guaranteed to fire at
-least one rule — an incomplete table would silently zero out the aggregate
-membership for some real inputs instead of just producing a bad score.
-"""
-
 import numpy as np
 import skfuzzy as fuzz
 
