@@ -6,10 +6,11 @@ detector instead of a trained ML model. Analyzes one replay at a time; this
 is not a batch dataset pipeline, though a batch mode exists for testing the
 parser against many samples at once.
 
-Right now there's one working detector: **exposure** (a player being caught
-too far from their own goal while the ball threatens it, with no teammate
-covering). More detectors (boost management, rotation) are planned but not
-built yet.
+Working detectors: **exposure** (a player being caught too far from their
+own goal while the ball threatens it, with no teammate covering), **boost
+management** (low boost while the ball threatens the net) and **double
+commit** (two teammates driving at the same ball at once). Only exposure
+produces tip sentences so far. Rotation is planned but not built yet.
 
 A tip looks like this:
 

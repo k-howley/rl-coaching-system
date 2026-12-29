@@ -1,3 +1,4 @@
+import pytest
 import math
 
 from features.kinematics import boost_percent, is_upside_down, speed, uprightness
@@ -61,3 +62,32 @@ def test_uprightness_90_degrees_is_on_its_side():
 def test_uprightness_none_when_body_missing():
     assert uprightness(None) is None
     assert is_upside_down(None) is None
+
+
+def test_approach_speed_positive_when_driving_at_target():
+    from features.kinematics import approach_speed
+
+    body = rigid_body(velocity={"x": 0.0, "y": 1000.0, "z": 0.0})
+    assert approach_speed(body, {"x": 0.0, "y": 500.0, "z": 17.0}) == pytest.approx(1000.0)
+
+
+def test_approach_speed_negative_when_driving_away():
+    from features.kinematics import approach_speed
+
+    body = rigid_body(velocity={"x": 0.0, "y": -1000.0, "z": 0.0})
+    assert approach_speed(body, {"x": 0.0, "y": 500.0, "z": 17.0}) == pytest.approx(-1000.0)
+
+
+def test_approach_speed_zero_when_moving_sideways():
+    from features.kinematics import approach_speed
+
+    body = rigid_body(velocity={"x": 1000.0, "y": 0.0, "z": 0.0})
+    assert approach_speed(body, {"x": 0.0, "y": 500.0, "z": 17.0}) == pytest.approx(0.0)
+
+
+def test_approach_speed_none_when_unknown():
+    from features.kinematics import approach_speed
+
+    assert approach_speed(None, {"x": 0.0, "y": 0.0, "z": 0.0}) is None
+    assert approach_speed(rigid_body(velocity=None), {"x": 0.0, "y": 0.0, "z": 0.0}) is None
+    assert approach_speed(rigid_body(velocity={"x": 1.0, "y": 0.0, "z": 0.0}), None) is None

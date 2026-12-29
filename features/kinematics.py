@@ -43,3 +43,22 @@ def is_upside_down(rigid_body: Optional[dict], threshold: float = 0.0) -> Option
     if up is None:
         return None
     return up < threshold
+
+
+def approach_speed(rigid_body: Optional[dict], target_location: Optional[dict]) -> Optional[float]:
+    """How fast this body is closing in on a target point, in uu/s.
+
+    The part of the body's velocity that points at the target (a dot
+    product with the unit vector towards it). Positive = moving towards the
+    target, negative = moving away, 0 = moving sideways or standing still.
+    None if the body, its velocity or the target is unknown.
+    """
+    if rigid_body is None or rigid_body["linear_velocity"] is None or target_location is None:
+        return None
+    location = rigid_body["location"]
+    velocity = rigid_body["linear_velocity"]
+    to_target = {axis: target_location[axis] - location[axis] for axis in ("x", "y", "z")}
+    gap = magnitude(to_target)
+    if gap == 0:
+        return 0.0
+    return sum(velocity[axis] * to_target[axis] for axis in ("x", "y", "z")) / gap
